@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f4f6f8">
+<title>DOLLY CONTROL V2</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--ink:#17212b;--muted:#718096;--line:#e2e8ee;--blue:#2463eb;--blue-soft:#eaf1ff;--red:#d9363e;--red-soft:#fff0f0;--green:#16865b;--green-soft:#e8f7f0;--shadow:0 8px 24px rgba(24,39,56,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:100vh;padding:22px 16px 32px}main{max-width:480px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 25px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#17212b;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--muted);margin-bottom:4px}h1{font-size:19px;letter-spacing:.5px;margin:0;font-weight:800}.version{font-size:11px;color:var(--muted);font-weight:700;border:1px solid var(--line);padding:7px 9px;border-radius:20px;background:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:19px;margin:13px 0;box-shadow:var(--shadow)}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.card-title{font-size:12px;font-weight:800;letter-spacing:1.1px;color:#536273}.connection{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#a6b0bb}.dot.connected{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}.device{font-size:13px;color:var(--ink);font-weight:700;margin:0 0 15px}
+.btn{border:0;border-radius:13px;padding:15px 16px;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,opacity .15s ease}.btn:active{transform:scale(.985)}.btn:disabled{opacity:.38;cursor:not-allowed}.connect{width:100%;background:var(--blue);color:#fff}.disconnect{width:100%;background:#edf1f5;color:#526171;margin-top:9px}
+.direction-box{display:flex;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#fafbfd;margin-bottom:17px}.direction-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#edf1f5;color:#788695;display:grid;place-items:center;font-size:24px;font-weight:800;transition:.2s}.direction-icon.forward{background:var(--green-soft);color:var(--green)}.direction-icon.reverse{background:var(--blue-soft);color:var(--blue)}.direction-label{font-size:10px;letter-spacing:1.2px;color:var(--muted);font-weight:800;margin-bottom:4px}.direction-value{font-size:17px;font-weight:800}.direction-desc{font-size:11px;color:var(--muted);margin-top:3px}
+.motor-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.motor{min-height:112px;border:1px solid var(--line);background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}.motor .arrow{font-size:27px;line-height:1;color:var(--blue)}.motor.forward .arrow{color:var(--green)}.motor.selected{border:2px solid var(--green);background:#f5fcf8}.motor.selected.reverse{border-color:var(--blue);background:#f5f8ff}.motor-name{font-size:13px;letter-spacing:.5px}.stop{grid-column:1/-1;min-height:60px;background:var(--red);color:#fff;font-size:15px;letter-spacing:.7px}.stop-mark{font-size:17px;margin-right:7px}
+.log{font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#526171;white-space:pre-wrap;overflow-wrap:anywhere;min-height:48px;max-height:130px;overflow:auto}.footer{text-align:center;color:#8a96a3;font-size:10px;line-height:1.6;margin:18px 12px 0}@media(min-width:520px){body{padding-top:35px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">D</div><div><div class="eyebrow">WIRELESS MOTION SYSTEM</div><h1>DOLLY CONTROL</h1></div></div><div class="version">VERSION 2.0</div></header>
+<section class="card">
+<div class="card-head"><div class="card-title">BLUETOOTH CONNECTION</div><div class="connection"><span id="dot" class="dot"></span><span id="status">Disconnected</span></div></div>
+<p class="device" id="deviceName">Device: Not connected</p><button class="btn connect" id="connectBtn">CONNECT DEVICE</button><button class="btn disconnect" id="disconnectBtn" disabled>DISCONNECT</button>
+</section>
+<section class="card">
+<div class="card-head"><div class="card-title">MOTOR CONTROL</div><div class="card-title" style="color:#9aa5b1">F / R / S</div></div>
+<div class="direction-box" aria-live="polite"><div id="directionIcon" class="direction-icon">—</div><div><div class="direction-label">CURRENT DIRECTION</div><div id="directionValue" class="direction-value">STANDBY</div><div id="directionDesc" class="direction-desc">Motor is stopped</div></div></div>
+<div class="motor-grid">
+<button class="btn motor forward" id="forwardBtn" disabled><span class="arrow">↑</span><span class="motor-name">FORWARD</span></button>
+<button class="btn motor reverse" id="reverseBtn" disabled><span class="arrow">↓</span><span class="motor-name">REVERSE</span></button>
+<button class="btn stop" id="stopBtn" disabled><span class="stop-mark">■</span>EMERGENCY STOP</button>
+</div>
+</section>
+<section class="card"><div class="card-head"><div class="card-title">SYSTEM ACTIVITY</div><div class="card-title" style="color:#9aa5b1">LIVE LOG</div></div><div class="log" id="log">System ready. Connect to DOLLY_ESP32.</div></section>
+<p class="footer">DOLLY CONTROL V2.0 · ESP32 BLE INTERFACE<br>Pastikan area gerak aman sebelum menjalankan motor.</p>
+</main>
+<script>
+const SERVICE_UUID='4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const CHARACTERISTIC_UUID='beb5483e-36e1-4688-b7f5-ea07361b26a8';
+let device=null,characteristic=null;
+const $=id=>document.getElementById(id);
+function log(message){$('log').textContent=`[${new Date().toLocaleTimeString()}] ${message}\n`+$('log').textContent}
+function setDirection(command){
+ const icon=$('directionIcon'),value=$('directionValue'),desc=$('directionDesc');
+ icon.className='direction-icon';$('forwardBtn').classList.remove('selected');$('reverseBtn').classList.remove('selected','reverse');
+ if(command==='F'){icon.classList.add('forward');icon.textContent='↑';value.textContent='FORWARD';desc.textContent='Dolly moving forward';$('forwardBtn').classList.add('selected')}
+ else if(command==='R'){icon.classList.add('reverse');icon.textContent='↓';value.textContent='REVERSE';desc.textContent='Dolly moving in reverse';$('reverseBtn').classList.add('selected','reverse')}
+ else{icon.textContent='—';value.textContent='STANDBY';desc.textContent='Motor is stopped'}
+}
+function setConnected(connected){
+ $('dot').classList.toggle('connected',connected);$('status').textContent=connected?'Connected':'Disconnected';
+ $('deviceName').textContent=connected?'Device: '+(device.name||'DOLLY_ESP32'):'Device: Not connected';
+ $('connectBtn').disabled=connected;$('disconnectBtn').disabled=!connected;
+ $('forwardBtn').disabled=!connected;$('reverseBtn').disabled=!connected;$('stopBtn').disabled=!connected;
+ if(!connected)setDirection('S');
+}
+async function connectBLE(){
+ if(!navigator.bluetooth){log('Web Bluetooth unavailable.');alert('Web Bluetooth tidak tersedia di browser ini.');return}
+ try{
+  log('Scanning for DOLLY_ESP32...');
+  device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DOLLY_ESP32'}],optionalServices:[SERVICE_UUID]});
+  device.addEventListener('gattserverdisconnected',onDisconnected);
+  log('Selected: '+(device.name||'DOLLY_ESP32'));
+  const server=await device.gatt.connect();
+  const service=await server.getPrimaryService(SERVICE_UUID);
+  characteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
+  setConnected(true);log('BLE connected successfully.');await sendCommand('S');
+ }catch(error){
+  log('Connection error: '+(error.name||'Error')+' - '+(error.message||error));
+  if(device&&device.gatt&&device.gatt.connected)device.gatt.disconnect();
+  characteristic=null;setConnected(false);
+ }
+}
+function onDisconnected(){characteristic=null;setConnected(false);log('BLE disconnected. ESP32 should stop motor on disconnect.')}
+async function sendCommand(command){
+ if(!characteristic||!device||!device.gatt.connected){log('No active BLE connection.');return}
+ try{
+  const data=new TextEncoder().encode(command);
+  if(characteristic.writeValueWithoutResponse)await characteristic.writeValueWithoutResponse(data);else await characteristic.writeValue(data);
+  setDirection(command);log('Command sent: '+(command==='F'?'FORWARD':command==='R'?'REVERSE':'STOP'));
+ }catch(error){log('Command failed: '+(error.message||error))}
+}
+function disconnectBLE(){
+ if(device&&device.gatt&&device.gatt.connected){sendCommand('S').finally(()=>device.gatt.disconnect())}
+}
+$('connectBtn').addEventListener('click',connectBLE);
+$('disconnectBtn').addEventListener('click',disconnectBLE);
+$('forwardBtn').addEventListener('click',()=>sendCommand('F'));
+$('reverseBtn').addEventListener('click',()=>sendCommand('R'));
+$('stopBtn').addEventListener('click',()=>sendCommand('S'));
+window.addEventListener('pagehide',()=>{if(device&&device.gatt&&device.gatt.connected)device.gatt.disconnect()});
+</script>
+</body>
+</html>
