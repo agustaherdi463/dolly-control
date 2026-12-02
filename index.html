@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11151c">
+  <title>DOLLY CONTROL</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11151c;
+      --panel: #1b222d;
+      --panel2: #242e3b;
+      --muted: #9ba8b8;
+      --white: #f5f7fa;
+      --green: #76d52b;
+      --blue: #5278f6;
+      --red: #df1734;
+      --line: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background:
+        radial-gradient(circle at 50% -10%, rgba(82,120,246,.18), transparent 38%),
+        var(--bg);
+      color: var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex; justify-content: center; padding: 22px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+    .app { width: 100%; max-width: 480px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin: 8px 2px 24px; }
+    .brand { font-weight: 850; letter-spacing: .11em; font-size: 20px; }
+    .subbrand { color: var(--muted); font-size: 10px; letter-spacing: .2em; margin-top: 4px; }
+    .status-pill { border:1px solid var(--line); border-radius:999px; padding:8px 11px; font-size:11px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#7b8491; }
+    .dot.on { background:#53d68a; box-shadow:0 0 10px #53d68a88; }
+    .device {
+      background: linear-gradient(145deg, #202936, #171e28);
+      border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:22px;
+      box-shadow:0 14px 34px rgba(0,0,0,.18);
+    }
+    .eyebrow { color:var(--muted); font-size:10px; letter-spacing:.18em; font-weight:700; }
+    .device-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+    .device-name { font-size:18px; font-weight:750; }
+    .device-state { color:var(--muted); font-size:12px; margin-top:4px; }
+    button {
+      border:0; color:white; font:inherit; font-weight:750; cursor:pointer;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      transition: transform .08s ease, filter .12s ease, opacity .12s ease;
+    }
+    button:active { transform:scale(.985); filter:brightness(.92); }
+    button:disabled { opacity:.42; cursor:not-allowed; }
+    .connect {
+      background:var(--blue); border-radius:13px; padding:13px 16px; min-width:112px;
+      box-shadow:0 7px 18px rgba(82,120,246,.22);
+    }
+    .control-label { display:flex; justify-content:space-between; align-items:center; margin: 24px 3px 12px; }
+    .control-label span:last-child { color:var(--muted); font-size:11px; }
+    .drive {
+      width:100%; min-height:112px; border-radius:19px; display:flex; align-items:center; justify-content:center;
+      flex-direction:column; gap:7px; margin:12px 0; box-shadow:0 10px 24px rgba(0,0,0,.2);
+      letter-spacing:.04em; font-size:17px;
+    }
+    .drive .arrow { font-size:30px; line-height:1; font-weight:500; }
+    .forward { background:linear-gradient(135deg, #82dc25, #58b91d); color:#10200a; }
+    .reverse { background:linear-gradient(135deg, #6488ff, #4568e8); }
+    .stop {
+      width:100%; min-height:76px; border-radius:17px; background:linear-gradient(135deg, #ed2440, #c90025);
+      font-size:20px; letter-spacing:.12em; margin-top:10px; box-shadow:0 10px 24px rgba(223,23,52,.22);
+    }
+    .hint { color:var(--muted); text-align:center; font-size:12px; line-height:1.55; margin:18px 8px 0; }
+    .log {
+      margin-top:22px; background:#151b24; border:1px solid var(--line); border-radius:14px;
+      padding:13px 15px; color:var(--muted); font-size:11px; line-height:1.6;
+    }
+    .log strong { color:#dce4ef; }
+    .footer { color:#657181; font-size:10px; text-align:center; margin-top:18px; letter-spacing:.06em; }
+    .warn { color:#ffcc80; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <div class="brand">DOLLY CONTROL</div>
+        <div class="subbrand">WIRELESS DRIVE SYSTEM</div>
+      </div>
+      <div class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">DISCONNECTED</span></div>
+    </header>
+
+    <section class="device">
+      <div class="eyebrow">BLUETOOTH LOW ENERGY</div>
+      <div class="device-row">
+        <div>
+          <div class="device-name" id="deviceName">DOLLY_ESP32</div>
+          <div class="device-state" id="deviceState">Belum terhubung</div>
+        </div>
+        <button class="connect" id="connectBtn">CONNECT</button>
+      </div>
+    </section>
+
+    <div class="control-label">
+      <span class="eyebrow">MOTOR CONTROL</span>
+      <span id="motorState">STANDBY</span>
+    </div>
+
+    <button class="drive forward" id="forwardBtn" disabled>
+      <span class="arrow">↑</span><span>FORWARD</span>
+    </button>
+    <button class="drive reverse" id="reverseBtn" disabled>
+      <span class="arrow">↓</span><span>REVERSE</span>
+    </button>
+    <button class="stop" id="stopBtn" disabled>■ &nbsp; EMERGENCY STOP</button>
+
+    <p class="hint">
+      Perintah maju/mundur berjalan kontinu sampai STOP dikirim.
+      Jika BLE terputus, firmware ESP32 harus menghentikan motor otomatis.
+    </p>
+
+    <section class="log" aria-live="polite">
+      <strong>ACTIVITY</strong><br>
+      <span id="logText">Siap. Hubungkan ke DOLLY_ESP32 untuk mulai.</span>
+    </section>
+    <div class="footer">DOLLY PROJECT · BLE CONTROLLER</div>
+  </main>
+
+  <script>
+    // Harus sama persis dengan UUID pada firmware ESP32.
+    const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+    const CHARACTERISTIC_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+
+    let device = null;
+    let server = null;
+    let controlCharacteristic = null;
+    let busy = false;
+
+    const $ = (id) => document.getElementById(id);
+    const encoder = new TextEncoder();
+
+    function log(message) {
+      $('logText').textContent = message;
+    }
+
+    function setConnected(connected) {
+      $('statusDot').classList.toggle('on', connected);
+      $('statusText').textContent = connected ? 'CONNECTED' : 'DISCONNECTED';
+      $('deviceState').textContent = connected ? 'Terhubung ke ESP32' : 'Belum terhubung';
+      $('connectBtn').textContent = connected ? 'DISCONNECT' : 'CONNECT';
+      $('forwardBtn').disabled = !connected;
+      $('reverseBtn').disabled = !connected;
+      $('stopBtn').disabled = !connected;
+      if (!connected) $('motorState').textContent = 'STANDBY';
+    }
+
+    function handleDisconnect() {
+      controlCharacteristic = null;
+      server = null;
+      setConnected(false);
+      log('Koneksi BLE terputus. Firmware ESP32 seharusnya menghentikan motor otomatis.');
+    }
+
+    async function connectBLE() {
+      if (!navigator.bluetooth) {
+        log('Web Bluetooth tidak tersedia. Buka halaman ini melalui Bluefy dan pastikan izin Bluetooth aktif.');
+        return;
+      }
+      try {
+        log('Memindai perangkat BLE...');
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [SERVICE_UUID] }],
+          optionalServices: [SERVICE_UUID]
+        });
+        device.addEventListener('gattserverdisconnected', handleDisconnect);
+
+        log('Menghubungkan ke ' + (device.name || 'perangkat BLE') + '...');
+        server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        controlCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
+
+        setConnected(true);
+        log('Berhasil terhubung ke ' + (device.name || 'DOLLY_ESP32') + '.');
+      } catch (error) {
+        console.error(error);
+        log('Gagal terhubung: ' + (error.message || error));
+        setConnected(false);
+      }
+    }
+
+    async function disconnectBLE() {
+      try {
+        if (device && device.gatt && device.gatt.connected) {
+          device.gatt.disconnect();
+        }
+      } catch (error) {
+        console.error(error);
+      }
+      handleDisconnect();
+    }
+
+    async function sendCommand(command) {
+      if (!controlCharacteristic || !device || !device.gatt.connected || busy) {
+        log('Belum terhubung ke ESP32.');
+        return;
+      }
+      busy = true;
+      try {
+        const data = encoder.encode(command);
+        if (controlCharacteristic.writeValueWithoutResponse) {
+          await controlCharacteristic.writeValueWithoutResponse(data);
+        } else {
+          await controlCharacteristic.writeValue(data);
+        }
+        const labels = { F: 'FORWARD', R: 'REVERSE', S: 'STOP' };
+        $('motorState').textContent = labels[command];
+        log('Perintah terkirim: ' + command + ' (' + labels[command] + ')');
+      } catch (error) {
+        console.error(error);
+        log('Gagal mengirim perintah: ' + (error.message || error));
+      } finally {
+        busy = false;
+      }
+    }
+
+    $('connectBtn').addEventListener('click', () => {
+      if (device && device.gatt && device.gatt.connected) disconnectBLE();
+      else connectBLE();
+    });
+    $('forwardBtn').addEventListener('click', () => sendCommand('F'));
+    $('reverseBtn').addEventListener('click', () => sendCommand('R'));
+    $('stopBtn').addEventListener('click', () => sendCommand('S'));
+
+    // Jika halaman ditutup, putuskan koneksi. Callback disconnect di ESP32
+    // menjadi lapisan pengaman utama untuk menghentikan motor.
+    window.addEventListener('pagehide', () => {
+      try {
+        if (device && device.gatt && device.gatt.connected) device.gatt.disconnect();
+      } catch (_) {}
+    });
+
+    setConnected(false);
+  </script>
+</body>
+</html>
